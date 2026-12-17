@@ -90,10 +90,10 @@ jobs:
         with:
           ref: release-v${{ needs.prepare.outputs.version }}
 
-      - name: "Set up JDK 21"
+      - name: "Set up JDK 27"
         uses: actions/setup-java@v5
         with:
-          java-version: '21'
+          java-version: '27'
           distribution: 'temurin'
           cache: 'maven'
           server-id: github
@@ -136,10 +136,10 @@ jobs:
         with:
           ref: release-v${{ needs.prepare.outputs.version }}
 
-      - name: "Set up JDK 21"
+      - name: "Set up JDK 27"
         uses: actions/setup-java@v5
         with:
-          java-version: '21'
+          java-version: '27'
           distribution: 'temurin'
           cache: 'maven'
           server-id: github
@@ -220,10 +220,10 @@ jobs:
         with:
           ref: release-v${{ needs.prepare.outputs.version }}
 
-      - name: "Set up JDK 21"
+      - name: "Set up JDK 27"
         uses: actions/setup-java@v5
         with:
-          java-version: '21'
+          java-version: '27'
           distribution: 'temurin'
           cache: 'maven'
 
@@ -244,10 +244,10 @@ jobs:
         with:
           ref: release-v${{ needs.prepare.outputs.version }}
 
-      - name: "Set up JDK 21"
+      - name: "Set up JDK 27"
         uses: actions/setup-java@v5
         with:
-          java-version: '21'
+          java-version: '27'
           distribution: 'temurin'
           cache: 'maven'
 
@@ -270,10 +270,10 @@ jobs:
         with:
           ref: release-v${{ needs.prepare.outputs.version }}
 
-      - name: "Set up JDK 21"
+      - name: "Set up JDK 27"
         uses: actions/setup-java@v5
         with:
-          java-version: '21'
+          java-version: '27'
           distribution: 'temurin'
           cache: 'maven'
 
@@ -357,10 +357,10 @@ jobs:
           fetch-depth: 0
           ref: release-v${{ needs.prepare.outputs.version }}
 
-      - name: "Set up JDK 21"
+      - name: "Set up JDK 27"
         uses: actions/setup-java@v5
         with:
-          java-version: '21'
+          java-version: '27'
           distribution: 'temurin'
           cache: 'maven'
           server-id: github

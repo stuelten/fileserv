@@ -202,7 +202,7 @@ This provides instant startup and eliminates the need for a JRE.
 **Location**: `fileserv-test-generate-hierarchy/target/fileserv-test-generate-hierarchy` (after build)
 
 **Build**:
-To build the native executable, ensure you have a GraalVM-compatible JDK (version 21+) and run:
+To build the native executable, ensure you have a GraalVM-compatible JDK (version 27+) and run:
 ```bash
 JAVA_HOME=/path/to/graalvm ./mvnw clean package -pl fileserv-test-generate-hierarchy -DskipTests -Pnative
 ```
