@@ -9,7 +9,7 @@ source "$(dirname "$0")/bin/common.sh"
 cd "$(dirname "$0")"
 
 log "Building the project (without tests) for demo..."
-./bin/build.sh --skipTests quiet java shaded-jar
+./bin/build.sh --skipTests --quiet java shaded-jar
 
 log "=========================================================================="
 log "Starting the application..."

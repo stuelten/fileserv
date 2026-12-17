@@ -1,0 +1,50 @@
+site_name: FileServ
+site_description: A small, self-hosted WebDAV server with file-based identity and access management
+repo_url: https://github.com/stuelten/fileserv
+edit_uri: edit/main/docs/
+docs_dir: docs
+
+# Plain Markdown in ./docs is the source of truth. It must stay readable on GitHub
+# without building the site. See docs/adr/0001-documentation-tooling.md.
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Home: index.md
+  - Requirements: Requirements.md
+  - Architecture: Architecture.md
+  - Identity & Access Management: IAM.md
+  - SMB/CIFS on the same data: CIFS.md
+  - Deployment (Container): Deployment.md
+  - Testing: Testing.md
+  - Monitoring: Monitoring.md
+  - Decisions (ADRs):
+      - adr/README.md
+      - adr/0001-documentation-tooling.md
+      - adr/0002-sidecar-acl-files.md
+      - adr/0003-container-runtime-on-mac-mini.md
+      - adr/0004-test-strategy.md
+      - adr/0005-host-and-filesystem-independence.md
+      - adr/0006-davaccess-files.md
+      - adr/0007-smb-on-the-same-data.md
+  - Ideas: ideas.md

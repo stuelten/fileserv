@@ -3,7 +3,10 @@ package de.sty.fileserv;
 import de.sty.fileserv.core.Authenticator;
 import de.sty.fileserv.core.FileServConfig;
 import de.sty.fileserv.core.SimpleAuthenticator;
+import de.sty.fileserv.core.Authorizator;
+import de.sty.fileserv.core.InMemoryAuthorizator;
 import de.sty.fileserv.core.WebDavServer;
+import de.sty.fileserv.core.FileStorage;
 import org.eclipse.jetty.http.HttpStatus;
 import org.eclipse.jetty.server.Server;
 import org.eclipse.jetty.server.ServerConnector;
@@ -37,14 +40,21 @@ class WebDavClientFlowsTest {
     void start() throws Exception {
         auth = AUTH_PREFIX_BASIC + Base64.getEncoder().encodeToString("alice:secret".getBytes(StandardCharsets.UTF_8));
         Authenticator authenticator = new SimpleAuthenticator("alice", "secret");
+        Authorizator authorizator = new InMemoryAuthorizator();
+        for (Authorizator.Permission p : Authorizator.Permission.values()) {
+            ((InMemoryAuthorizator) authorizator).grant("alice", "/", p);
+        }
+
         server = WebDavServer.build(new FileServConfig(
-                tempDir,
-                true,   // behindProxy
+                new FileStorage(tempDir),
+                authorizator,
+                false,   // behindProxy
                 true,   // allowHttp (for testing)
                 0,
                 0,
                 null, null, null,
-                authenticator
+                authenticator,
+                new FileServConfig.ProtocolsConfig(false, "/home/{user}", "WORKGROUP", "FILESERV", -1, true, java.util.List.of())
         ));
 
         var connector = new ServerConnector(server);

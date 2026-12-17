@@ -3,13 +3,15 @@ package de.sty.fileserv.core;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.Serializable;
 import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-public final class LockManager {
+@SuppressWarnings("SerializableHasSerializationMethods")
+public final class LockManager implements Serializable {
 
     private static final Logger LOG = LoggerFactory.getLogger(LockManager.class);
 
@@ -71,6 +73,12 @@ public final class LockManager {
         LOG.debug("remove: removed lock path={} token={}", l.path(), l.token());
     }
 
+    @Override
+    public String toString() {
+        return "LockManager(byPath.size=" + byPath.size() + ", byToken.size=" + byToken.size() + ")";
+    }
+
     public record Lock(String path, String token, String owner, Instant expiresAt, int depth) {
     }
+
 }

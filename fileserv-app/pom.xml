@@ -24,6 +24,10 @@
         </dependency>
         <dependency>
             <groupId>de.sty</groupId>
+            <artifactId>fileserv-cifs</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>de.sty</groupId>
             <artifactId>fileserv-auth-ldap</artifactId>
         </dependency>
         <dependency>
@@ -41,6 +45,10 @@
         <dependency>
             <groupId>de.sty</groupId>
             <artifactId>fileserv-auth-file-smb</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>de.sty</groupId>
+            <artifactId>fileserv-storage-db</artifactId>
         </dependency>
         <dependency>
             <groupId>org.slf4j</groupId>

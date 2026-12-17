@@ -24,7 +24,6 @@ public final class WebDavServer {
     public static Server build(FileServConfig cfg) {
         LOG.info("Building WebDavServer (behindProxy={}, httpPort={}, httpsPort={})",
                 cfg.behindProxy(), cfg.httpPort(), cfg.httpsPort());
-        LOG.info("Data directory: {}", cfg.dataDir().toAbsolutePath().normalize());
 
         Server server = new Server();
 
@@ -71,8 +70,12 @@ public final class WebDavServer {
         ctx.addFilter(new FilterHolder(new BasicAuthFilter(cfg.authenticator(), cfg.behindProxy(), cfg.allowHttp())),
                 "/*", EnumSet.of(DispatcherType.REQUEST));
 
-        ctx.addServlet(WebDavServlet.class, "/*")
-                .setInitParameter(WebDavServlet.DATA_DIR, cfg.dataDir().toAbsolutePath().normalize().toString());
+        // Simpler approach for Jetty:
+        WebDavServlet servlet = new WebDavServlet();
+        servlet.setStorage(cfg.storage());
+        servlet.setAuthorizator(cfg.authorizator());
+        org.eclipse.jetty.ee10.servlet.ServletHolder holder = new org.eclipse.jetty.ee10.servlet.ServletHolder(servlet);
+        ctx.addServlet(holder, "/*");
 
         server.setHandler(ctx);
         LOG.info("Servlet context configured at path '/'. WebDAV servlet mounted at '/*'.");

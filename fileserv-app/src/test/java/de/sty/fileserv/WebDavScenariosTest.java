@@ -46,7 +46,8 @@ class WebDavScenariosTest {
                 0,
                 0,
                 null, null, null,
-                authenticator
+                authenticator,
+                new FileServConfig.ProtocolsConfig(false, "/home/{user}", "WORKGROUP", "FILESERV", -1, true, java.util.List.of())
         ));
 
         var connector = new ServerConnector(server);

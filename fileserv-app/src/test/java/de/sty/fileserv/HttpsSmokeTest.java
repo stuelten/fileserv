@@ -3,7 +3,10 @@ package de.sty.fileserv;
 import de.sty.fileserv.core.Authenticator;
 import de.sty.fileserv.core.FileServConfig;
 import de.sty.fileserv.core.SimpleAuthenticator;
+import de.sty.fileserv.core.Authorizator;
+import de.sty.fileserv.core.InMemoryAuthorizator;
 import de.sty.fileserv.core.WebDavServer;
+import de.sty.fileserv.core.FileStorage;
 import org.eclipse.jetty.server.Server;
 import org.eclipse.jetty.server.ServerConnector;
 import org.junit.jupiter.api.AfterEach;
@@ -84,8 +87,13 @@ class HttpsSmokeTest {
 
         String ks = generateTemporaryKeystore(tempDir);
         Authenticator authenticator = new SimpleAuthenticator("alice", "secret");
+        Authorizator authorizator = new InMemoryAuthorizator();
+        ((InMemoryAuthorizator)authorizator).grant("alice", "/", Authorizator.Permission.READ);
+        ((InMemoryAuthorizator)authorizator).grant("alice", "/", Authorizator.Permission.WRITE);
+
         server = WebDavServer.build(new FileServConfig(
-                tempDir,
+                new FileStorage(tempDir),
+                authorizator,
                 false,     // not behind proxy; we want actual TLS termination in Java
                 false,     // allowHttp
                 -1,
@@ -93,7 +101,8 @@ class HttpsSmokeTest {
                 ks,
                 "changeit",
                 "changeit",
-                authenticator
+                authenticator,
+                new FileServConfig.ProtocolsConfig(false, "/home/{user}", "WORKGROUP", "FILESERV", -1, true, java.util.List.of())
         ));
 
         server.start();

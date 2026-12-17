@@ -1,0 +1,118 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/28.0.6 Chrome/138.0.7204.100 Electron/37.2.3 Safari/537.36" version="28.0.6">
+  <diagram name="Inner Architecture" id="mVC4q6Qi6_BtmgXP4uOg">
+    <mxGraphModel dx="1854" dy="1117" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="1654" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="dWupl0W_hHBzhmuDbu7Z-13" value="Data Jobs" style="rounded=1;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;align=left;verticalAlign=top;spacing=7.874;fillColor=#000000;fillStyle=hachure;strokeColor=default;opacity=5;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="800" y="1080" width="320" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="dWupl0W_hHBzhmuDbu7Z-12" value="Data Store Service" style="rounded=1;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;align=left;verticalAlign=top;spacing=7.874;fillColor=#000000;fillStyle=hachure;strokeColor=default;opacity=5;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="80" y="1080" width="640" height="280" as="geometry" />
+        </mxCell>
+        <mxCell id="dWupl0W_hHBzhmuDbu7Z-11" value="Multi-Persistence Service" style="rounded=1;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;align=left;verticalAlign=top;spacing=7.874;fillColor=#000000;fillStyle=hachure;strokeColor=default;opacity=5;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="120" y="1120" width="240" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="dWupl0W_hHBzhmuDbu7Z-7" value="Service Load Balancer" style="rounded=1;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;align=left;verticalAlign=top;spacing=7.874;fillColor=#000000;fillStyle=hachure;strokeColor=default;opacity=5;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="400" y="800" width="720" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="dWupl0W_hHBzhmuDbu7Z-5" value="Service AAA" style="rounded=1;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;align=left;verticalAlign=top;spacing=7.874;fillColor=#000000;fillStyle=hachure;strokeColor=default;opacity=5;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="400" y="540" width="720" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="dWupl0W_hHBzhmuDbu7Z-4" value="Service Frontend" style="rounded=1;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;align=left;verticalAlign=top;spacing=7.874;fillColor=#000000;fillStyle=hachure;strokeColor=default;opacity=5;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="400" y="280" width="720" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="QxPqwWSn7hQeipocbX5e-8" value="Preferred from WAN" style="rounded=1;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;fillColor=#000000;fillStyle=hachure;strokeColor=default;align=right;verticalAlign=bottom;spacing=7.874;opacity=10;shadow=0;" parent="1" vertex="1">
+          <mxGeometry x="800" y="320" width="200" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="QxPqwWSn7hQeipocbX5e-7" value="Preferred from LAN" style="rounded=1;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;fillColor=#000000;fillStyle=hachure;strokeColor=default;align=left;verticalAlign=bottom;spacing=7.874;opacity=10;shadow=0;" parent="1" vertex="1">
+          <mxGeometry x="520" y="320" width="200" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="QxPqwWSn7hQeipocbX5e-3" style="rounded=0;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Gill Sans, Helvetica, Sans;" parent="1" source="G3AiOpC153xnGzFoMQAb-1" target="QxPqwWSn7hQeipocbX5e-1" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="QxPqwWSn7hQeipocbX5e-5" style="rounded=0;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Gill Sans, Helvetica, Sans;" parent="1" source="G3AiOpC153xnGzFoMQAb-1" target="QxPqwWSn7hQeipocbX5e-2" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="G3AiOpC153xnGzFoMQAb-1" value="Windows Explorer" style="rounded=0;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;" parent="1" vertex="1">
+          <mxGeometry x="560" y="160" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="G3AiOpC153xnGzFoMQAb-2" value="User" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;" parent="1" vertex="1">
+          <mxGeometry x="742" y="50" width="30" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="QxPqwWSn7hQeipocbX5e-4" style="rounded=0;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Gill Sans, Helvetica, Sans;" parent="1" source="G3AiOpC153xnGzFoMQAb-3" target="QxPqwWSn7hQeipocbX5e-1" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="QxPqwWSn7hQeipocbX5e-6" style="rounded=0;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;orthogonalLoop=1;jettySize=auto;html=1;fontFamily=Gill Sans, Helvetica, Sans;" parent="1" source="G3AiOpC153xnGzFoMQAb-3" target="QxPqwWSn7hQeipocbX5e-2" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="G3AiOpC153xnGzFoMQAb-3" value="macOS Finder" style="rounded=0;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;" parent="1" vertex="1">
+          <mxGeometry x="840" y="160" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="G3AiOpC153xnGzFoMQAb-4" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;Big Picture&lt;/h1&gt;&lt;p&gt;A user can manage his files with common tools while having control of redundancy and performance.&lt;br&gt;&lt;/p&gt;&lt;p&gt;1. spread a file over multiple disks and mirror it.&lt;/p&gt;&lt;p&gt;2. mirror it locally in RAM and on disks or remotely on cloud storage&lt;/p&gt;&lt;p&gt;3. find storage nodes from the local network and combine them automatically&lt;/p&gt;&lt;p&gt;4. balance the spread of the files based on importance and distance or access speed. Use cheap big hard disks for decoupled storage, more expensive SSDs as upper level storage and RAM as hot cache.&lt;/p&gt;&lt;p&gt;Give the user tools to control his data easily:&lt;br&gt;1. reduce redundancy and get more space (and risks)&lt;/p&gt;&lt;p&gt;2. plug-in a new HDD and rebalance the spread of files&lt;/p&gt;" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=1;fontFamily=Gill Sans, Helvetica, Sans;textShadow=0;labelBackgroundColor=none;fillStyle=auto;glass=0;shadow=1;fillColor=#E6E6E6;sketch=1;curveFitting=1;jiggle=2;spacingTop=0;spacing=19.685;" parent="1" vertex="1">
+          <mxGeometry x="40" y="40" width="320" height="370" as="geometry" />
+        </mxCell>
+        <mxCell id="QxPqwWSn7hQeipocbX5e-1" value="CIFS Frontend" style="rounded=1;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;strokeColor=default;" parent="1" vertex="1">
+          <mxGeometry x="560" y="360" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="QxPqwWSn7hQeipocbX5e-2" value="WebDAV Frontend" style="rounded=1;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;strokeColor=default;" parent="1" vertex="1">
+          <mxGeometry x="840" y="360" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="QxPqwWSn7hQeipocbX5e-10" value="Authentication" style="rounded=1;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;strokeColor=default;" parent="1" vertex="1">
+          <mxGeometry x="680" y="580" width="157.48" height="39.37" as="geometry" />
+        </mxCell>
+        <mxCell id="QxPqwWSn7hQeipocbX5e-11" value="Authorization" style="rounded=1;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;strokeColor=default;" parent="1" vertex="1">
+          <mxGeometry x="520" y="660" width="157.48" height="39.37" as="geometry" />
+        </mxCell>
+        <mxCell id="QxPqwWSn7hQeipocbX5e-12" value="Accounting" style="rounded=1;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;strokeColor=default;" parent="1" vertex="1">
+          <mxGeometry x="840" y="660" width="157.48" height="39.37" as="geometry" />
+        </mxCell>
+        <mxCell id="QxPqwWSn7hQeipocbX5e-13" value="Load Scheduler" style="rounded=1;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;strokeColor=default;" parent="1" vertex="1">
+          <mxGeometry x="680" y="840" width="157.48" height="39.37" as="geometry" />
+        </mxCell>
+        <mxCell id="QxPqwWSn7hQeipocbX5e-19" value="Life-Cycle Scheduler" style="rounded=1;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;align=left;verticalAlign=top;spacing=7.874;strokeColor=default;fillColor=#000000;fontColor=#333333;opacity=10;fillStyle=hachure;" parent="1" vertex="1">
+          <mxGeometry x="520" y="900" width="480" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="QxPqwWSn7hQeipocbX5e-20" value="Post-Change Job Scheduler" style="rounded=1;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;strokeColor=default;" parent="1" vertex="1">
+          <mxGeometry x="800" y="940" width="157.48" height="39.37" as="geometry" />
+        </mxCell>
+        <mxCell id="QxPqwWSn7hQeipocbX5e-21" value="Persistance Scheduler" style="rounded=1;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;strokeColor=default;" parent="1" vertex="1">
+          <mxGeometry x="440" y="1160.63" width="157.48" height="39.37" as="geometry" />
+        </mxCell>
+        <mxCell id="QxPqwWSn7hQeipocbX5e-22" value="Metadata Extraction" style="rounded=1;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;strokeColor=default;" parent="1" vertex="1">
+          <mxGeometry x="878.74" y="1180.63" width="157.48" height="39.37" as="geometry" />
+        </mxCell>
+        <mxCell id="QxPqwWSn7hQeipocbX5e-23" value="Thumbnail Generator" style="rounded=1;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;strokeColor=default;" parent="1" vertex="1">
+          <mxGeometry x="878.74" y="1120" width="157.48" height="39.37" as="geometry" />
+        </mxCell>
+        <mxCell id="QxPqwWSn7hQeipocbX5e-24" value="Change Event/Message Propagation" style="rounded=1;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;" parent="1" vertex="1">
+          <mxGeometry x="878.74" y="1240" width="157.48" height="39.37" as="geometry" />
+        </mxCell>
+        <mxCell id="dWupl0W_hHBzhmuDbu7Z-1" value="Persistance Balancer" style="rounded=1;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;" vertex="1" parent="1">
+          <mxGeometry x="161.26" y="1160.63" width="157.48" height="39.37" as="geometry" />
+        </mxCell>
+        <mxCell id="dWupl0W_hHBzhmuDbu7Z-8" value="Pre-Phase Scheduler" style="rounded=1;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;strokeColor=default;" vertex="1" parent="1">
+          <mxGeometry x="560" y="940" width="157.48" height="39.37" as="geometry" />
+        </mxCell>
+        <mxCell id="dWupl0W_hHBzhmuDbu7Z-10" value="Persist Job" style="rounded=1;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;" vertex="1" parent="1">
+          <mxGeometry x="161.26" y="1220" width="157.48" height="39.37" as="geometry" />
+        </mxCell>
+        <mxCell id="dWupl0W_hHBzhmuDbu7Z-14" value="Data Store" style="rounded=1;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;strokeColor=default;" vertex="1" parent="1">
+          <mxGeometry x="440" y="1240" width="157.48" height="39.37" as="geometry" />
+        </mxCell>
+        <mxCell id="dWupl0W_hHBzhmuDbu7Z-15" value="Data Store" style="rounded=1;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;strokeColor=default;" vertex="1" parent="1">
+          <mxGeometry x="450" y="1250" width="157.48" height="39.37" as="geometry" />
+        </mxCell>
+        <mxCell id="dWupl0W_hHBzhmuDbu7Z-16" value="Data Store" style="rounded=1;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;strokeColor=default;" vertex="1" parent="1">
+          <mxGeometry x="460" y="1260" width="157.48" height="39.37" as="geometry" />
+        </mxCell>
+        <mxCell id="dWupl0W_hHBzhmuDbu7Z-17" value="Data Store" style="rounded=1;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;strokeColor=default;" vertex="1" parent="1">
+          <mxGeometry x="470" y="1270" width="157.48" height="39.37" as="geometry" />
+        </mxCell>
+        <mxCell id="dWupl0W_hHBzhmuDbu7Z-18" value="Data Store" style="rounded=1;whiteSpace=wrap;html=1;sketch=1;hachureGap=4;jiggle=2;curveFitting=1;fontFamily=Gill Sans, Helvetica, Sans;strokeColor=default;" vertex="1" parent="1">
+          <mxGeometry x="480" y="1280" width="157.48" height="39.37" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

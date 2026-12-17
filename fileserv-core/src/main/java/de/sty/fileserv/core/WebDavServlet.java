@@ -8,7 +8,6 @@ import java.io.*;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
-import java.nio.file.attribute.BasicFileAttributes;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
@@ -29,11 +28,16 @@ public class WebDavServlet extends HttpServlet {
 
     private static final Logger LOG = LoggerFactory.getLogger(WebDavServlet.class);
 
-    /** The parameter used in ServletConfig for {@link #dataDir}. */
-    public static final String DATA_DIR = "data";
+    /** The parameter used in ServletConfig for storage type. */
+    public static final String STORAGE_TYPE = "storage-type";
+    /** The parameter used in ServletConfig for storage config. */
+    public static final String STORAGE_CONFIG = "storage-config";
 
-    /** The directory to serve */
-    protected Path dataDir;
+    /** The storage to use */
+    protected Storage storage;
+
+    /** The authorizator to use */
+    protected Authorizator authorizator;
 
     /** Holds all locks in memory. */
     private final LockManager locks = new LockManager();
@@ -45,19 +49,31 @@ public class WebDavServlet extends HttpServlet {
     @Override
     public void init(ServletConfig config) throws ServletException {
         super.init(config);
-        String r = Objects.requireNonNull(config.getInitParameter(DATA_DIR),
-                "init-param '" + DATA_DIR + "' required");
-        dataDir = Path.of(r).toAbsolutePath().normalize();
-        try {
-            Files.createDirectories(dataDir);
-        } catch (IOException e) {
-            throw new ServletException(e);
+        // storage should be set by the caller (FileServApp) or initialized here if needed
+        // For backward compatibility or default behavior if not set:
+        if (storage == null) {
+            String dataDir = config.getInitParameter("data");
+            if (dataDir != null) {
+                storage = new FileStorage(Path.of(dataDir));
+            } else {
+                throw new ServletException("Storage not initialized and 'data' init-param missing");
+            }
         }
+    }
+
+    public void setStorage(Storage storage) {
+        this.storage = storage;
+    }
+
+    public void setAuthorizator(Authorizator authorizator) {
+        this.authorizator = authorizator;
     }
 
     // --- Core dispatch ---------------------------------------------------------
 
     @Override protected void service(HttpServletRequest req, HttpServletResponse resp) throws IOException, ServletException {
+        if (!checkAuthorization(req, resp)) return;
+
         String method = req.getMethod();
         switch (method) {
             case METHOD_OPTIONS  -> doOptions(req, resp);
@@ -82,122 +98,90 @@ public class WebDavServlet extends HttpServlet {
     }
 
     @Override protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        Path p = resolve(req);
-        if (!Files.exists(p)) { resp.sendError(SC_404_NOT_FOUND); return; }
-        if (Files.isDirectory(p)) { resp.sendError(SC_405_METHOD_NOT_ALLOWED); return; }
+        StorageResource res = resolve(req);
+        if (!res.exists()) { resp.sendError(SC_404_NOT_FOUND); return; }
+        if (res.isDirectory()) { resp.sendError(SC_405_METHOD_NOT_ALLOWED); return; }
 
         resp.setStatus(SC_200_OK);
-        resp.setHeader(HEADER_ETAG, etag(p));
-        resp.setHeader(HEADER_LAST_MODIFIED, HTTP_DATE.format(lastModified(p)));
-        resp.setContentLengthLong(Files.size(p));
+        resp.setHeader(HEADER_ETAG, res.etag());
+        resp.setHeader(HEADER_LAST_MODIFIED, HTTP_DATE.format(res.lastModified()));
+        resp.setContentLengthLong(res.size());
 
-        try (InputStream in = Files.newInputStream(p); OutputStream out = resp.getOutputStream()) {
+        try (InputStream in = res.inputStream(); OutputStream out = resp.getOutputStream()) {
             in.transferTo(out);
         }
     }
 
     @Override protected void doHead(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        Path p = resolve(req);
-        if (!Files.exists(p)) { resp.sendError(SC_404_NOT_FOUND); return; }
-        if (Files.isDirectory(p)) { resp.sendError(SC_405_METHOD_NOT_ALLOWED); return; }
+        StorageResource res = resolve(req);
+        if (!res.exists()) { resp.sendError(SC_404_NOT_FOUND); return; }
+        if (res.isDirectory()) { resp.sendError(SC_405_METHOD_NOT_ALLOWED); return; }
 
         resp.setStatus(SC_200_OK);
-        resp.setHeader(HEADER_ETAG, etag(p));
-        resp.setHeader(HEADER_LAST_MODIFIED, HTTP_DATE.format(lastModified(p)));
-        resp.setContentLengthLong(Files.size(p));
+        resp.setHeader(HEADER_ETAG, res.etag());
+        resp.setHeader(HEADER_LAST_MODIFIED, HTTP_DATE.format(res.lastModified()));
+        resp.setContentLengthLong(res.size());
     }
 
     @Override protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        Path p = resolve(req);
-        if (!checkWriteLock(req, resp, p)) return;
+        String path = getPath(req);
+        if (!checkWriteLock(req, resp, path)) return;
 
-        Files.createDirectories(p.getParent());
-
-        boolean existed = Files.exists(p);
+        boolean existed;
         try (InputStream in = req.getInputStream()) {
-            Files.copy(in, p, StandardCopyOption.REPLACE_EXISTING);
+            existed = !storage.put(path, in);
         }
 
         resp.setStatus(existed ? SC_204_NO_CONTENT : SC_201_CREATED);
     }
 
     @Override protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        Path p = resolve(req);
-        if (!checkWriteLock(req, resp, p)) return;
+        String path = getPath(req);
+        if (!checkWriteLock(req, resp, path)) return;
 
-        if (!Files.exists(p)) { resp.sendError(SC_404_NOT_FOUND); return; }
-        if (Files.isDirectory(p)) {
-            // recursive delete
-            Files.walkFileTree(p, new SimpleFileVisitor<>() {
-                @Override public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
-                    Files.deleteIfExists(file); return FileVisitResult.CONTINUE;
-                }
-                @Override public FileVisitResult postVisitDirectory(Path dir, IOException exc) throws IOException {
-                    Files.deleteIfExists(dir); return FileVisitResult.CONTINUE;
-                }
-            });
-        } else {
-            Files.deleteIfExists(p);
-        }
+        StorageResource res = storage.resolve(path);
+        if (!res.exists()) { resp.sendError(SC_404_NOT_FOUND); return; }
+        
+        storage.delete(path);
         resp.setStatus(SC_204_NO_CONTENT);
     }
 
     // --- WebDAV methods --------------------------------------------------------
 
     protected void doMkCol(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        Path p = resolve(req);
-        if (!checkWriteLock(req, resp, p)) return;
+        String path = getPath(req);
+        if (!checkWriteLock(req, resp, path)) return;
 
-        if (Files.exists(p)) { resp.sendError(SC_405_METHOD_NOT_ALLOWED); return; }
-        Files.createDirectories(p);
+        StorageResource res = storage.resolve(path);
+        if (res.exists()) { resp.sendError(SC_405_METHOD_NOT_ALLOWED); return; }
+        storage.mkcol(path);
         resp.setStatus(SC_201_CREATED);
     }
 
     protected void doMove(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        Path src = resolve(req);
+        String src = getPath(req);
         if (!checkWriteLock(req, resp, src)) return;
-        Path dst = resolveDestination(req, resp);
+        String dst = getDestinationPath(req, resp);
         if (dst == null) return;
 
-        Files.createDirectories(dst.getParent());
-        Files.move(src, dst, StandardCopyOption.REPLACE_EXISTING);
+        storage.move(src, dst);
         resp.setStatus(SC_201_CREATED);
     }
 
     protected void doCopy(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        Path src = resolve(req);
-        Path dst = resolveDestination(req, resp);
+        String src = getPath(req);
+        String dst = getDestinationPath(req, resp);
         if (dst == null) return;
 
-        if (Files.isDirectory(src)) {
-            Files.walkFileTree(src, new SimpleFileVisitor<>() {
-                @Override public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) throws IOException {
-                    Path rel = src.relativize(dir);
-                    Files.createDirectories(dst.resolve(rel));
-                    return FileVisitResult.CONTINUE;
-                }
-                @Override public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
-                    Path rel = src.relativize(file);
-                    Files.copy(file, dst.resolve(rel), StandardCopyOption.REPLACE_EXISTING);
-                    return FileVisitResult.CONTINUE;
-                }
-            });
-        } else {
-            Files.createDirectories(dst.getParent());
-            Files.copy(src, dst, StandardCopyOption.REPLACE_EXISTING);
-        }
+        storage.copy(src, dst);
         resp.setStatus(SC_201_CREATED);
     }
 
     protected void doPropFind(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        Path p = resolve(req);
-        if (!Files.exists(p)) { resp.sendError(SC_404_NOT_FOUND); return; }
+        StorageResource res = resolve(req);
+        if (!res.exists()) { resp.sendError(SC_404_NOT_FOUND); return; }
 
         int depth = parseDepth(req.getHeader(HEADER_DEPTH)); // 0 or 1 enough for Finder/Explorer listing
-        String hrefBase = req.getRequestURL().toString();
-        if (!hrefBase.endsWith("/")) {
-            // keep consistent; for files it’s ok either way, for collections add slash in href generation
-        }
 
         resp.setStatus(SC_207_MULTI_STATUS);
         resp.setContentType(CONTENT_TYPE_XML);
@@ -207,13 +191,11 @@ public class WebDavServlet extends HttpServlet {
                 .append("<D:multistatus xmlns:D=\"").append(DAV_NAMESPACE).append("\">");
 
         // self
-        xml.append(propResponse(req, p, hrefFor(req, p)));
+        xml.append(propResponse(req, res, hrefFor(req, res)));
 
-        if (depth >= 1 && Files.isDirectory(p)) {
-            try (DirectoryStream<Path> ds = Files.newDirectoryStream(p)) {
-                for (Path child : ds) {
-                    xml.append(propResponse(req, child, hrefFor(req, child)));
-                }
+        if (depth >= 1 && res.isDirectory()) {
+            for (StorageResource child : res.list()) {
+                xml.append(propResponse(req, child, hrefFor(req, child)));
             }
         }
 
@@ -222,16 +204,14 @@ public class WebDavServlet extends HttpServlet {
     }
 
     protected void doLock(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        Path p = resolve(req);
+        String path = getPath(req);
         // LOCK is also used to create lock on non-existing resources (lock-null resources).
-        // For simplicity: ensure parent exists; file may be created later by PUT.
-        Files.createDirectories(p.getParent());
 
         long timeout = parseTimeoutSeconds(req.getHeader(HEADER_TIMEOUT));
         int depth = parseDepth(req.getHeader(HEADER_DEPTH));
 
         String owner = parseLockOwner(req); // optional
-        var lock = locks.createOrRefreshExclusiveLock(pathKey(p), owner, timeout, depth);
+        var lock = locks.createOrRefreshExclusiveLock(path, owner, timeout, depth);
 
         resp.setStatus(SC_200_OK);
         resp.setHeader(HEADER_DAV, "1,2");
@@ -258,28 +238,72 @@ public class WebDavServlet extends HttpServlet {
     }
 
     protected void doUnlock(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        Path p = resolve(req);
+        String path = getPath(req);
         String token = extractLockToken(req.getHeader(HEADER_LOCK_TOKEN));
         if (token == null) { resp.sendError(SC_400_BAD_REQUEST, "Missing Lock-Token"); return; }
 
-        boolean ok = locks.unlock(token, pathKey(p));
+        boolean ok = locks.unlock(token, path);
         if (!ok) { resp.sendError(SC_409_CONFLICT, "Lock token mismatch"); return; }
 
         resp.setStatus(SC_204_NO_CONTENT);
     }
 
-    // --- Helpers ---------------------------------------------------------------
+    // --- Authorization ---------------------------------------------------------
 
-    protected Path resolve(HttpServletRequest req) {
-        String raw = Optional.ofNullable(req.getPathInfo()).orElse("/");
-        String decoded = URLDecoder.decode(raw, StandardCharsets.UTF_8);
-        // prevent .. traversal
-        Path p = dataDir.resolve(decoded.substring(1)).normalize();
-        if (!p.startsWith(dataDir)) throw new IllegalArgumentException("Invalid path");
-        return p;
+    protected boolean checkAuthorization(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        if (authorizator == null) return true;
+
+        String remoteUser = req.getRemoteUser();
+        User user = remoteUser != null ? new User(remoteUser) : null;
+        
+        String path = getPath(req);
+        String method = req.getMethod();
+        
+        Authorizator.Permission perm = getRequiredPermission(method);
+
+        if (!authorizator.isAuthorized(user, path, perm)) {
+            resp.sendError(SC_403_FORBIDDEN, "Permission denied");
+            return false;
+        }
+
+        // Special case for MOVE/COPY: check destination too
+        if (METHOD_MOVE.equals(method) || METHOD_COPY.equals(method)) {
+            String dest = getDestinationPath(req, resp);
+            if (dest == null) return false; // Already sent error
+            if (!authorizator.isAuthorized(user, dest, Authorizator.Permission.BIND)) {
+                resp.sendError(SC_403_FORBIDDEN, "Permission denied for destination");
+                return false;
+            }
+        }
+
+        return true;
     }
 
-    protected Path resolveDestination(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+    protected Authorizator.Permission getRequiredPermission(String method) {
+        return switch (method) {
+            case METHOD_GET, METHOD_HEAD, METHOD_OPTIONS, METHOD_PROPFIND -> Authorizator.Permission.READ;
+            case METHOD_PUT -> Authorizator.Permission.WRITE;
+            case METHOD_MKCOL -> Authorizator.Permission.MKCOL;
+            case METHOD_DELETE -> Authorizator.Permission.DELETE;
+            case METHOD_MOVE -> Authorizator.Permission.UNBIND; // MOVE is UNBIND from src and BIND to dst
+            case METHOD_COPY -> Authorizator.Permission.BIND;   // COPY is BIND to dst
+            case METHOD_LOCK, METHOD_UNLOCK -> Authorizator.Permission.WRITE;
+            default -> Authorizator.Permission.READ;
+        };
+    }
+
+    // --- Helpers ---------------------------------------------------------------
+
+    protected String getPath(HttpServletRequest req) {
+        String raw = Optional.ofNullable(req.getPathInfo()).orElse("/");
+        return URLDecoder.decode(raw, StandardCharsets.UTF_8);
+    }
+
+    protected StorageResource resolve(HttpServletRequest req) {
+        return storage.resolve(getPath(req));
+    }
+
+    protected String getDestinationPath(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         String dest = req.getHeader(HEADER_DESTINATION);
         if (dest == null) { resp.sendError(SC_400_BAD_REQUEST, "Missing Destination"); return null; }
 
@@ -313,40 +337,39 @@ public class WebDavServlet extends HttpServlet {
                 decoded = "/";
             }
         }
-
-        Path p = dataDir.resolve(decoded.startsWith("/") ? decoded.substring(1) : decoded).normalize();
-        if (!p.startsWith(dataDir)) { resp.sendError(403); return null; }
-        return p;
+        return decoded;
     }
 
-    private String hrefFor(HttpServletRequest req, Path p) {
+    protected String hrefFor(HttpServletRequest req, StorageResource res) {
         // build href relative to servlet dataDir
         String ctx = req.getContextPath() == null ? "" : req.getContextPath();
         String base = ctx + "/";
-        Path rel = dataDir.relativize(p);
-        String href = base + rel.toString().replace(File.separatorChar, '/');
-        if (Files.isDirectory(p) && !href.endsWith("/")) href += "/";
+        String rel = res.getPath();
+        if (rel.startsWith("/")) rel = rel.substring(1);
+        String href = base + rel.replace(File.separatorChar, '/');
+        if (res.isDirectory() && !href.endsWith("/")) href += "/";
         if (!href.startsWith("/")) href = "/" + href;
         return href;
     }
 
-    protected String propResponse(HttpServletRequest req, Path p, String href) throws IOException {
-        boolean dir = Files.isDirectory(p);
-        long size = dir ? 0 : Files.size(p);
+    protected String propResponse(HttpServletRequest req, StorageResource res, String href) throws IOException {
+        boolean dir = res.isDirectory();
+        long size = dir ? 0 : res.size();
+        String fileName = res.getPath().substring(res.getPath().lastIndexOf("/") + 1);
 
         StringBuilder sb = new StringBuilder();
         // Appends display name to XML response
         sb.append("<D:response>")
                 .append("<D:href>").append(escapeXml(href)).append("</D:href>")
                 .append("<D:propstat><D:prop>")
-                .append("<D:displayname>").append(escapeXml(p.getFileName() == null ? "" : p.getFileName().toString())).append("</D:displayname>")
-                .append("<D:getlastmodified>").append(HTTP_DATE.format(lastModified(p))).append("</D:getlastmodified>")
-                .append("<D:getetag>").append(escapeXml(etag(p))).append("</D:getetag>")
+                .append("<D:displayname>").append(escapeXml(fileName)).append("</D:displayname>")
+                .append("<D:getlastmodified>").append(HTTP_DATE.format(res.lastModified())).append("</D:getlastmodified>")
+                .append("<D:getetag>").append(escapeXml(res.etag())).append("</D:getetag>")
                 .append("<D:resourcetype>").append(dir ? "<D:collection/>" : "").append("</D:resourcetype>")
                 .append("<D:getcontentlength>").append(size).append("</D:getcontentlength>");
 
         // Lock discovery if locked
-        locks.getActiveLock(pathKey(p)).ifPresent(l -> {
+        locks.getActiveLock(res.getPath()).ifPresent(l -> {
             sb.append("<D:lockdiscovery><D:activelock>")
                     .append("<D:locktype><D:write/></D:locktype>")
                     .append("<D:lockscope><D:exclusive/></D:lockscope>")
@@ -361,9 +384,9 @@ public class WebDavServlet extends HttpServlet {
         return sb.toString();
     }
 
-    protected boolean checkWriteLock(HttpServletRequest req, HttpServletResponse resp, Path p) throws IOException {
+    protected boolean checkWriteLock(HttpServletRequest req, HttpServletResponse resp, String path) throws IOException {
         // If the resource is locked, require correct token in If: or Lock-Token:
-        var lockOpt = locks.getActiveLock(pathKey(p));
+        var lockOpt = locks.getActiveLock(path);
         if (lockOpt.isEmpty()) return true;
 
         String expected = lockOpt.get().token();
@@ -449,18 +472,6 @@ public class WebDavServlet extends HttpServlet {
             LOG.warn("Failed to parse lock owner from request body", e);
         }
         return "";
-    }
-
-    protected static Instant lastModified(Path p) throws IOException {
-        return Files.getLastModifiedTime(p).toInstant();
-    }
-
-    protected static String etag(Path p) throws IOException {
-        // cheap ETag: size + mtime
-        if (!Files.exists(p) || Files.isDirectory(p)) return "\"dir\"";
-        long size = Files.size(p);
-        long lm = Files.getLastModifiedTime(p).toMillis();
-        return "\"" + size + "-" + lm + "\"";
     }
 
     protected static String escapeXml(String s) {

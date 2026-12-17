@@ -25,8 +25,12 @@
         <module>fileserv-auth-dummy</module>
         <module>fileserv-auth-file</module>
         <module>fileserv-auth-ldap</module>
+        <module>fileserv-storage-db</module>
+        <module>fileserv-i18n-parent</module>
         <module>fileserv-app</module>
+        <module>fileserv-cifs</module>
         <module>fileserv-test-webdav</module>
+        <module>fileserv-test-cifs</module>
         <module>fileserv-test-generate-hierarchy</module>
     </modules>
 
@@ -74,6 +78,21 @@
             <dependency>
                 <groupId>de.sty</groupId>
                 <artifactId>fileserv-auth-file-smb-utils</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>de.sty</groupId>
+                <artifactId>fileserv-storage-db</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>de.sty</groupId>
+                <artifactId>fileserv-i18n</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>de.sty</groupId>
+                <artifactId>fileserv-cifs</artifactId>
                 <version>${project.version}</version>
             </dependency>
 

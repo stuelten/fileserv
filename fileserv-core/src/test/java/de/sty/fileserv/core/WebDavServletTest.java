@@ -30,8 +30,9 @@ class WebDavServletTest {
     @BeforeEach
     void setUp() throws Exception {
         servlet = new WebDavServlet();
+        servlet.setStorage(new FileStorage(tempDir));
+        servlet.setAuthorizator(new InMemoryAuthorizator());
         TestServletConfig config = new TestServletConfig();
-        config.initParams.put(WebDavServlet.DATA_DIR, tempDir.toString());
         servlet.init(config);
     }
 

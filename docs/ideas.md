@@ -19,7 +19,7 @@ Build a real storage system and not only a filesystem-based showcase.
 
 ### Storage with fine-grained access control
 
-Use sidecar files or metadate table to store permissions.
+Use sidecar files or metadata table to store permissions.
 Use hierarchy to set permissions for lower levels.
 Use file tags, user/group roles and some mapping to manage permissions.
 
@@ -39,30 +39,30 @@ Authenticate against some OAuth provider.
 
 ### OAuth Backend
 
-Implement an simple OAuth backend.
+Implement a simple OAuth backend.
 
 ## Tests
 
-### A performance tester
+### Performance tester
 
-Add module fileserv-test-performance.
-It should create a product like fileserv-test-generate-hierarchy,
+Add module `fileserv-test-performance`.
+It should create a product like `fileserv-test-generate-hierarchy`,
 a native binary when built via native profile.
 
 The module should test basic operations (like the CRUD tester below),
 but with a focus on performance.
 
-It starts slow and grows over time
+It starts slow and grows over time:
 - in changes per file
 - in concurrent accesses
 - in size of changes
 
-It should report curves for 
+It should report curves for:
 - response time
 - throughput
 - concurrent accesses
 
-It should help in identifying bottlenecks. When does performance degrade, because
+It should help in identifying bottlenecks. When does performance degrade, because:
 - the server does not have enough memory
 - the network's bandwidth is saturated
 - the server's filesystem cannot deliver more I/Os
@@ -72,8 +72,9 @@ It should help in identifying bottlenecks. When does performance degrade, becaus
 
 ### CRUD test
 
-Add module fileserv-test-crud.
-It should create a product like fileserv-test-generate-hierarchy, a native binary when built via native profile.
+Add module `fileserv-test-crud`.
+It should create a product like `fileserv-test-generate-hierarchy`,
+a native binary when built via native profile.
 
 The module should implement a webdav tester, which creates, reads, updates and deletes files.
 
