@@ -30,7 +30,7 @@ Please also list any relevant details for your test configuration.
 - [ ] Test B: Integration test, started by test script test/it-XYZ.sh
 
 **Test Configuration**:
-* Java version: 21
+* Java version: 27
 * JRE: eclipse-temurin
 * OS: ubuntu-latest
 
