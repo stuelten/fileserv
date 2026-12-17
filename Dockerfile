@@ -1,4 +1,4 @@
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:27-jre
 WORKDIR /app
 
 COPY fileserv-app/target/fileserv-app*.jar fileserv-app.jar
